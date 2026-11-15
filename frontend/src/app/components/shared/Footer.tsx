@@ -53,15 +53,21 @@ export function Footer() {
             <div className="flex flex-col gap-md">
               <div className="flex items-start gap-sm">
                 <Mail size={14} className="mt-xs flex-shrink-0" style={{ color: 'rgba(255,255,255,0.5)' }} />
-                <span className="text-label-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>hello@aabharan.in</span>
+                <span className="text-label-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>aabharan03@gmail.com
+
+</span>
               </div>
               <div className="flex items-start gap-sm">
                 <Phone size={14} className="mt-xs flex-shrink-0" style={{ color: 'rgba(255,255,255,0.5)' }} />
-                <span className="text-label-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>+91 98765 43210</span>
+                <span className="text-label-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>+91 83328 53922
+
+</span>
               </div>
               <div className="flex items-start gap-sm">
                 <MapPin size={14} className="mt-xs flex-shrink-0" style={{ color: 'rgba(255,255,255,0.5)' }} />
-                <span className="text-label-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>Mumbai, Maharashtra, India</span>
+                <span className="text-label-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>Gt Road Srikakulam, Andhra Pradesh, India
+
+ India</span>
               </div>
             </div>
           </div>
