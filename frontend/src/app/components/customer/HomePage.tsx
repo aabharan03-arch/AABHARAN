@@ -4,8 +4,7 @@ import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { PromoPopup } from './Promopopup ';
 import { ProductSection } from '../../components/Productssection';
 
-// DEMO ONLY: No APIs, original products, caching, or live database data.
-// Replace these picture URLs manually when you have preferred jewellery photos.
+// Demo images and catalogue remain unchanged.
 const DEMO_SLIDES = [
   {
     id: 'demo-slide-1',
@@ -30,16 +29,98 @@ const DEMO_SLIDES = [
   },
 ];
 
-// These are dummy display values, NOT live metal rates.
-const DEMO_RATES = [
-  { label: 'Gold 24K', value: '₹12,000' },
-  { label: 'Gold 22K', value: '₹11,000' },
-  { label: 'Gold 18K', value: '₹9,000' },
-  { label: 'Silver', value: '₹150' },
+const METAL_RATES_API = 'https://suvarnagold-16e5.vercel.app/api/rates';
+const RATES_REFRESH_MS = 5 * 60 * 1000;
+
+type RateValue = string | number | null | undefined;
+
+interface MetalRates {
+  gold24?: RateValue;
+  gold22?: RateValue;
+  gold18?: RateValue;
+  silver?: RateValue;
+  source?: string;
+  updatedAt?: string;
+  cached?: boolean;
+}
+
+const RATE_ITEMS: Array<{ label: string; key: 'gold24' | 'gold22' | 'gold18' | 'silver' }> = [
+  { label: 'Gold 24K', key: 'gold24' },
+  { label: 'Gold 22K', key: 'gold22' },
+  { label: 'Gold 18K', key: 'gold18' },
+  { label: 'Silver', key: 'silver' },
 ];
+
+function displayRate(value: RateValue): string {
+  if (value === undefined || value === null || value === '') return '—';
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? `₹${value.toLocaleString('en-IN')}` : '—';
+  }
+  const formatted = value.trim();
+  if (!formatted) return '—';
+  // Preserve already-formatted values, e.g. "₹11,000" or "11,000 / gram".
+  if (/[^\d.,\s]/.test(formatted)) return formatted;
+  const numberValue = Number(formatted.replace(/,/g, ''));
+  return Number.isFinite(numberValue)
+    ? `₹${numberValue.toLocaleString('en-IN')}`
+    : formatted;
+}
 
 export function HomePage() {
   const [heroIndex, setHeroIndex] = useState(0);
+  const [metalRates, setMetalRates] = useState<MetalRates | null>(null);
+  const [isLoadingRates, setIsLoadingRates] = useState(true);
+  const [ratesError, setRatesError] = useState(false);
+
+  // Real-time API: fetch once on mount, then refresh every five minutes.
+  useEffect(() => {
+    let active = true;
+    let controller: AbortController | null = null;
+
+    async function fetchMetalRates() {
+      controller?.abort();
+      const currentController = new AbortController();
+      controller = currentController;
+
+      try {
+        const response = await fetch(METAL_RATES_API, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+          signal: currentController.signal,
+        });
+        if (!response.ok) throw new Error(`Rates API returned ${response.status}`);
+
+        const data: MetalRates = await response.json();
+        if (!data || typeof data !== 'object' ||
+            RATE_ITEMS.every(({ key }) => data[key] == null)) {
+          throw new Error('Rates API returned no recognised metal-rate fields');
+        }
+
+        if (active && !currentController.signal.aborted) {
+          setMetalRates(data);
+          setRatesError(false);
+        }
+      } catch (error) {
+        if (active && !currentController.signal.aborted) {
+          console.error('[METAL RATES] Unable to fetch live rates:', error);
+          setRatesError(true);
+        }
+      } finally {
+        if (active && !currentController.signal.aborted) {
+          setIsLoadingRates(false);
+        }
+      }
+    }
+
+    void fetchMetalRates();
+    const refreshTimer = window.setInterval(() => void fetchMetalRates(), RATES_REFRESH_MS);
+    return () => {
+      active = false;
+      window.clearInterval(refreshTimer);
+      controller?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -49,14 +130,12 @@ export function HomePage() {
   }, []);
 
   const slide = DEMO_SLIDES[heroIndex];
-
   const scrollToProducts = () => {
     document.getElementById('home-products')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <div className="min-h-screen bg-[#f9f7ee]" style={{ fontFamily: 'var(--font-family-sans)' }}>
-      {/* Dummy promotion. No promotional API requests here. */}
       <PromoPopup
         imageUrl="/images/gift-box.jpg"
         eyebrow="FREE"
@@ -68,20 +147,33 @@ export function HomePage() {
         ctaLink="/products"
       />
 
-      {/* DEMO metal rates - no live rate API. */}
+      {/* REAL-TIME METAL RATES */}
       <div className="sticky top-[75px] z-[40] w-full border-b border-[#d6b85f]/30 bg-[#04091e]/95 shadow-md backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-3 py-2.5 sm:justify-center sm:gap-3 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="shrink-0 pr-1 sm:pr-2">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d6b85f]">Demo Metal Rates</p>
-            <p className="mt-0.5 text-[10px] text-white/50">Sample ₹ / gram</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d6b85f]">
+              {ratesError ? 'Metal Rates' : 'Live Metal Rates'}
+            </p>
+            <p className="mt-0.5 text-[10px] text-white/50">Per gram</p>
           </div>
-          {DEMO_RATES.map((rate) => (
-            <div key={rate.label} className="flex min-w-[112px] shrink-0 items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 sm:min-w-[126px]">
-              <span className="whitespace-nowrap text-[10px] font-medium text-white/65 sm:text-xs">{rate.label}</span>
-              <span className="whitespace-nowrap text-xs font-bold text-[#f4d675] sm:text-sm">{rate.value}</span>
+
+          {RATE_ITEMS.map(({ label, key }) => (
+            <div
+              key={key}
+              className="flex min-w-[112px] shrink-0 items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 sm:min-w-[126px]"
+            >
+              <span className="whitespace-nowrap text-[10px] font-medium text-white/65 sm:text-xs">{label}</span>
+              <span className="whitespace-nowrap text-xs font-bold text-[#f4d675] sm:text-sm">
+                {isLoadingRates && !metalRates ? 'Loading…' : displayRate(metalRates?.[key])}
+              </span>
             </div>
           ))}
         </div>
+        {ratesError && (
+          <p className="px-3 pb-1 text-center text-[10px] text-amber-200">
+            Unable to refresh rates. {metalRates ? 'Showing last fetched rates.' : 'Please try again later.'}
+          </p>
+        )}
       </div>
 
       {/* Demo hero slider */}
@@ -155,13 +247,10 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* The updated ProductSection contains its own 40 dummy products, images, filters and local enquiry modal. */}
+      {/* The existing ProductSection supplies its own 40 dummy products and enquiry popup. */}
       <div id="home-products">
         <ProductSection />
       </div>
-
-      {/* PromoOffersSlider and NearbyStoresBanner are omitted in demo mode,
-          because they may depend on separate original API data. */}
     </div>
   );
 }

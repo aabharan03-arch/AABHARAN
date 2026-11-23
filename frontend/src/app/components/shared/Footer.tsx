@@ -17,14 +17,7 @@ export function Footer() {
             <p className="text-label-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>
               Discover India's finest jewellery stores and explore exquisite collections for every occasion.
             </p>
-            <div className="flex gap-md">
-              <a href="#" className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors" style={{ background: 'rgba(255,255,255,0.08)' }}>
-                <Instagram size={14} className="text-white" />
-              </a>
-              <a href="#" className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors" style={{ background: 'rgba(255,255,255,0.08)' }}>
-                <Facebook size={14} className="text-white" />
-              </a>
-            </div>
+            
           </div>
 
           {/* Quick Links */}
