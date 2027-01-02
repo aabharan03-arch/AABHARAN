@@ -1,18 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Search, Menu, X, User, LogOut } from 'lucide-react';
-import { PRODUCTS, STORES, CATEGORIES } from '../data/mockData';
+import { Menu, X, User, LogOut } from 'lucide-react';
+import type { CustomerCatalog } from '../../lib/useCustomerCatalog';
+import { ProductSearch } from './ProductSearch';
 
 // Import your logo from the assets folder. 
 import logo from '../asserts/logo3.png';
-
-interface SearchResult {
-  type: 'product' | 'store' | 'category';
-  id: string;
-  name: string;
-  subtitle?: string;
-  image?: string;
-}
 
 interface AuthUser {
   userId: string;
@@ -21,12 +14,8 @@ interface AuthUser {
   username?: string;
 }
 
-export function CustomerNav() {
+export function CustomerNav({ catalog }: { catalog: CustomerCatalog }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
-
   // --- Auth & Modal State ---
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -34,7 +23,6 @@ export function CustomerNav() {
   const [authLoading, setAuthLoading] = useState(true);
 
   const navigate = useNavigate();
-  const searchRef = useRef<HTMLDivElement>(null);
 
   // Fallback display name if `name` isn't set on the account
   const displayName = user?.name || user?.username || user?.email;
@@ -75,38 +63,6 @@ export function CustomerNav() {
     checkAuth();
   }, []);
 
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setSearchOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setSearchResults([]);
-      return;
-    }
-    const q = searchQuery.toLowerCase();
-    const results: SearchResult[] = [
-      ...PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)).slice(0, 3).map(p => ({ type: 'product' as const, id: p.id, name: p.name, subtitle: p.category + ' · ' + p.storeName, image: p.images[0] })),
-      ...STORES.filter(s => s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)).slice(0, 2).map(s => ({ type: 'store' as const, id: s.id, name: s.name, subtitle: s.city, image: s.logo })),
-      ...CATEGORIES.filter(c => c !== 'All' && c.toLowerCase().includes(q)).slice(0, 2).map(c => ({ type: 'category' as const, id: c, name: c, subtitle: 'Browse category' })),
-    ];
-    setSearchResults(results);
-  }, [searchQuery]);
-
-  function handleSearchSelect(r: SearchResult) {
-    setSearchOpen(false);
-    setSearchQuery('');
-    if (r.type === 'product') navigate(`/products/${r.id}`);
-    else if (r.type === 'store') navigate(`/stores/${r.id}`);
-    else navigate(`/stores?category=${encodeURIComponent(r.id)}`);
-  }
-
   // --- LOGOUT ---
   const handleLogoutConfirm = async () => {
     try {
@@ -146,52 +102,14 @@ export function CustomerNav() {
               />
 
             {/* Search bar — desktop */}
-            <div ref={searchRef} className="hidden md:flex flex-1 max-w-2xl relative ml-4">
-              <div className="relative w-full group">
-                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50 group-focus-within:text-white transition-colors" />
-                <input
-                  type="text"
-                  placeholder="Search jewellery, stores, categories..."
-                  value={searchQuery}
-                  onChange={e => { setSearchQuery(e.target.value); setSearchOpen(true); }}
-                  onFocus={() => setSearchOpen(true)}
-                  className="w-full pl-12 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-full text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 focus:bg-white/10 transition-all duration-300 shadow-inner"
-                  style={{ fontFamily: 'var(--font-family-sans)' }}
-                />
-              </div>
-
-              {/* Search Results Popover */}
-              {searchOpen && searchResults.length > 0 && (
-                <div className="absolute top-full mt-2 left-0 right-0 bg-[#0c122b] rounded-2xl shadow-2xl border border-white/10 z-50 overflow-hidden backdrop-blur-xl">
-                  {searchResults.map(r => (
-                    <button
-                      key={r.type + r.id}
-                      onClick={() => handleSearchSelect(r)}
-                      className="w-full flex items-center gap-4 px-5 py-3 hover:bg-white/5 transition-colors text-left border-b border-white/5 last:border-0"
-                    >
-                      {r.image ? (
-                        <img src={r.image} alt={r.name} className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-white/10" />
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center flex-shrink-0 border border-white/10">
-                          <Search size={16} className="text-white/50" />
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate" style={{ fontFamily: 'var(--font-family-sans)' }}>{r.name}</p>
-                        {r.subtitle && <p className="text-xs text-white/50 truncate mt-0.5" style={{ fontFamily: 'var(--font-family-sans)' }}>{r.subtitle}</p>}
-                      </div>
-                      <span className="text-[10px] uppercase tracking-wider text-white/40 font-medium px-2 py-1 bg-white/5 rounded-full flex-shrink-0">{r.type}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="hidden md:block flex-1 max-w-2xl ml-4">
+              <ProductSearch catalog={catalog} />
             </div>
 
             {/* Desktop nav links */}
             <nav className="hidden lg:flex items-center gap-1">
               {[
                 { label: 'Home', to: '/' },
-                // { label: 'Stores', to: '/stores' },
                 { label: 'About', to: '/about' },
                 { label: 'Contact', to: '/contact' },
               ].map(item => (
@@ -273,21 +191,11 @@ export function CustomerNav() {
         {menuOpen && (
           <div className="md:hidden border-t border-white/10 bg-[#04091E] absolute w-full shadow-2xl z-50">
             <div className="p-6 flex flex-col gap-6">
-              <div className="relative group">
-                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50" />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 focus:bg-white/10"
-                  style={{ fontFamily: 'var(--font-family-sans)' }}
-                />
-              </div>
+              <ProductSearch catalog={catalog} onSelect={() => setMenuOpen(false)} />
               <nav className="flex flex-col gap-2">
                 {[
                   { label: 'Home', to: '/' },
-                  { label: 'Stores', to: '/stores' },
+                  { label: 'Nearby Stores', to: '/nearby-stores' },
                   { label: 'About', to: '/about' },
                   { label: 'Contact', to: '/contact' },
                 ].map(item => (

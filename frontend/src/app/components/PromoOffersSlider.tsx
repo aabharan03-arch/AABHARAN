@@ -102,7 +102,7 @@ export function PromoOffersSlider({ activeAdminIds }: { activeAdminIds: Readonly
               className="absolute inset-0 w-full h-full"
             >
               <Link 
-                to={currentImg.storeId ? `/stores/${currentImg.storeId}` : '/stores'} 
+                to={currentImg.storeId ? `/stores/${currentImg.storeId}` : '/nearby-stores'}
                 className="block w-full h-full"
               >
                 <img

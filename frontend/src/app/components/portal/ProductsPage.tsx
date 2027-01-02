@@ -4,7 +4,6 @@ import {
   useEffect,
   useCallback,
   useMemo,
-  useRef,
 } from 'react';
 import type {
   CSSProperties,
@@ -25,7 +24,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ImagePlus,
-  Camera,
   AlertCircle,
   RefreshCw,
 } from 'lucide-react';
@@ -356,9 +354,8 @@ export function ProductsPage() {
     return products.filter(product => {
       const matchesQuery =
         !search ||
-        (product.name || '')
-          .toLowerCase()
-          .includes(search);
+        (product.name || '').toLowerCase().includes(search) ||
+        (product.category || '').toLowerCase().includes(search);
 
       const matchesCategory =
         categoryFilter === 'All' ||
@@ -619,7 +616,7 @@ export function ProductsPage() {
         }}
         className="flex flex-col md:flex-row md:items-center gap-lg"
       >
-        <div className="relative w-full md:w-[300px]">
+        <div className="relative w-full md:flex-1">
           <Search
             size={15}
             className="absolute left-3.5 top-1/2 -translate-y-1/2"
@@ -627,8 +624,9 @@ export function ProductsPage() {
           />
 
           <input
-            type="text"
-            placeholder="Search products..."
+            type="search"
+            aria-label="Search products by name or category"
+            placeholder="Search by product name or category..."
             value={query}
             onChange={e => setQuery(e.target.value)}
             style={{
@@ -1420,107 +1418,6 @@ function NewImagePreview({
 // MAX 2 IMAGES, EACH <= 500 KB
 // ============================================================
 
-function ProductCamera({ onUpload, onClose }: {
-  onUpload: (file: File) => void;
-  onClose: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const modal = dialog.current!;
-    modal.showModal();
-    return () => modal.close();
-  }, []);
-
-  useEffect(() => {
-    if (photo) return;
-    const player = video.current!;
-    let closed = false;
-    let stream: MediaStream | undefined;
-    async function start() {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setError('Camera requires HTTPS or localhost and a supported browser. You can also upload a file.');
-        return;
-      }
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } },
-        });
-        if (closed) {
-          stream.getTracks().forEach(track => track.stop());
-          return;
-        }
-        player.srcObject = stream;
-        await player.play();
-      } catch {
-        stream?.getTracks().forEach(track => track.stop());
-        if (!closed) setError('Could not open the camera. Check camera permissions or upload a file.');
-      }
-    }
-    void start();
-    return () => {
-      closed = true;
-      stream?.getTracks().forEach(track => track.stop());
-      player.srcObject = null;
-    };
-  }, [photo]);
-
-  async function capture() {
-    const player = video.current!;
-    const frame = canvas.current!;
-    setBusy(true);
-    setError('');
-    try {
-      const { videoWidth: w, videoHeight: h } = player;
-      if (!w || !h) throw new Error();
-      const scale = Math.min(1, 1600 / Math.max(w, h));
-      frame.width = Math.round(w * scale);
-      frame.height = Math.round(h * scale);
-      frame.getContext('2d')!.drawImage(player, 0, 0, frame.width, frame.height);
-      for (const quality of [0.92, 0.82, 0.7, 0.55, 0.4, 0.25]) {
-        const blob = await new Promise<Blob | null>(resolve =>
-          frame.toBlob(resolve, 'image/jpeg', quality)
-        );
-        if (blob && blob.size > 0 && blob.size <= MAX_IMAGE_SIZE_BYTES) {
-          setReady(false);
-          setPhoto(new File([blob], `product-${Date.now()}.jpg`, { type: blob.type }));
-          return;
-        }
-      }
-      setError('Photo exceeds 500 KB. Try another shot.');
-    } catch {
-      setError('Could not capture the photo. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <dialog ref={dialog} aria-label="Product camera" onCancel={onClose}
-      className="m-auto w-[min(92vw,520px)] rounded-xl bg-white p-4 backdrop:bg-black/70">
-      <video ref={video} muted playsInline onPlaying={() => setReady(true)}
-        style={{ display: photo ? 'none' : 'block', width: '100%', maxHeight: '60dvh' }} />
-      <canvas ref={canvas} style={{ display: photo ? 'block' : 'none', maxWidth: '100%', maxHeight: '60dvh', margin: 'auto' }} />
-      {error && <p role="alert">{error}</p>}
-      <div className="mt-4 flex items-center justify-end gap-4">
-        <button type="button" onClick={onClose}>Cancel</button>
-        {photo && <button type="button" onClick={() => setPhoto(null)}>Retake</button>}
-        <button type="button" disabled={busy || (!photo && !ready)}
-          className="rounded-lg bg-stone-900 px-4 py-2 text-white disabled:opacity-50"
-          onClick={() => photo ? onUpload(photo) : capture()}>
-          {photo ? 'Upload' : 'Capture'}
-        </button>
-      </div>
-    </dialog>
-  );
-}
-
 type ProductFormModalProps = {
   isOpen: boolean;
   product: Product | null;
@@ -1575,7 +1472,6 @@ function ProductFormModal({
       product?.images || prefill?.images || []
     );
 
-  const [cameraOpen, setCameraOpen] = useState(false);
   const [imageFiles, setImageFiles] =
     useState<File[]>([]);
 
@@ -1600,7 +1496,6 @@ function ProductFormModal({
     setForm(initialData);
     setExistingImages(initialData.images || []);
     setImageFiles([]);
-    setCameraOpen(false);
     setError(null);
     setImageError(null);
   }, [
@@ -2330,21 +2225,6 @@ function ProductFormModal({
               ))}
 
               {/* ADD IMAGE BUTTON */}
-              {isOpen && remainingSlots > 0 && !saving && (
-                <>
-                  <button type="button" onClick={() => setCameraOpen(true)}
-                    className="flex shrink-0 flex-col items-center justify-center gap-1 bg-white text-xs font-semibold"
-                    style={{ width: 80, height: 80, borderRadius: 10, border: `2px dashed ${T.gold}`, color: T.muted }}>
-                    <Camera size={20} color={T.gold} />
-                    Camera
-                  </button>
-                  {cameraOpen && <ProductCamera onClose={() => setCameraOpen(false)}
-                    onUpload={file => {
-                      addImages([file]);
-                      setCameraOpen(false);
-                    }} />}
-                </>
-              )}
               {remainingSlots > 0 && !saving && (
                 <label
                   style={{

@@ -586,7 +586,7 @@ export function EnquiriesPage() {
       {/* Header */}
       <div>
         <p style={{ color: T.gold, fontSize: '11px', letterSpacing: '0.18em', fontWeight: 600, textTransform: 'uppercase' }}>
-          Tanishq · Portal
+          Store Portal
         </p>
         <h1
           style={{

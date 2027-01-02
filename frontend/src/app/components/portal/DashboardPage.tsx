@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { Package, Star, MessageSquare, Eye, TrendingUp, TrendingDown, Bell, ChevronRight } from 'lucide-react';
 import { Badge, Button } from '@figma/astraui';
-import { PRODUCTS, ENQUIRIES, STORES } from '../data/mockData';
+import { PRODUCTS, ENQUIRIES } from '../data/mockData';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useNavigate } from 'react-router';
 
@@ -28,7 +28,6 @@ const POPULAR_PRODUCTS = PRODUCTS.slice(0, 4).map(p => ({ name: p.name.split(' '
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const store = STORES[0];
   const totalProducts = PRODUCTS.filter(p => p.storeId === '1').length;
   const featuredProducts = PRODUCTS.filter(p => p.storeId === '1' && p.featured).length;
   const totalEnquiries = ENQUIRIES.length;
@@ -86,7 +85,7 @@ export function DashboardPage() {
       >
         <div>
           <p style={{ color: T.gold, fontSize: '11px', letterSpacing: '0.18em', fontWeight: 600, textTransform: 'uppercase' }}>
-            {store?.name ?? 'Tanishq'} · Portal
+            Store Portal
           </p>
           <h1
             style={{
@@ -101,7 +100,7 @@ export function DashboardPage() {
             Dashboard
           </h1>
           <div style={{ width: '46px', height: '2px', backgroundColor: T.gold, marginTop: '14px', marginBottom: '10px' }} />
-          <p style={{ color: T.muted, fontSize: '13px' }}>Welcome back, Tanishq team · July 9, 2026</p>
+          <p style={{ color: T.muted, fontSize: '13px' }}>Welcome back</p>
         </div>
         <Button
           variant="primary"

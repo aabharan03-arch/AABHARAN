@@ -169,13 +169,13 @@ export function AboutPage() {
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <button
-              onClick={() => navigate('/stores')}
+              onClick={() => navigate('/')}
               className="px-8 py-4 bg-[#04091e] text-white text-lg font-bold rounded-xl shadow-lg hover:shadow-xl hover:bg-[#04091e]/90 transition-all"
             >
               Explore Collections
             </button>
             <button
-              onClick={() => navigate('/stores?nearby=true')}
+              onClick={() => navigate('/nearby-stores')}
               className="px-8 py-4 bg-white border border-gray-300 text-[#04091e] text-lg font-bold rounded-xl shadow-sm hover:bg-gray-50 transition-all"
             >
               Find Nearby Stores

@@ -173,7 +173,7 @@ export function StoreProfilePage() {
           <p className="text-gray-500 text-sm mt-2">The store you are looking for might have been removed or is temporarily unavailable.</p>
           <button 
             className="mt-6 w-full py-3.5 bg-[#04091e] text-white font-bold rounded-xl shadow-md hover:bg-[#04091e]/90 transition-all" 
-            onClick={() => navigate('/stores')}
+            onClick={() => navigate('/nearby-stores')}
           >
             Back to Stores
           </button>

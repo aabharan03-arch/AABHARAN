@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Trash2, GripVertical, Image, FolderPlus, X } from 'lucide-react';
 import { Button, Modal, InputField, Badge } from '@figma/astraui';
-import { STORES } from '../data/mockData';
 
 interface Collection {
   id: string;
@@ -11,9 +10,9 @@ interface Collection {
 }
 
 const DEFAULT_COLLECTIONS: Collection[] = [
-  { id: 'c1', name: 'Wedding Collection', images: [STORES[0].gallery[0], STORES[1].gallery[0], STORES[2].gallery[0]] },
-  { id: 'c2', name: 'Diamond Collection', images: [STORES[0].gallery[1], STORES[3].gallery[0]] },
-  { id: 'c3', name: 'Gold Collection', images: [STORES[0].gallery[2]] },
+  { id: 'c1', name: 'Wedding Collection', images: [] },
+  { id: 'c2', name: 'Diamond Collection', images: [] },
+  { id: 'c3', name: 'Gold Collection', images: [] },
 ];
 
 export function GalleryPage() {

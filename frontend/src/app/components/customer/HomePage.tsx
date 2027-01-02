@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router';
+import type { CustomerCatalog } from '../../lib/useCustomerCatalog';
+import { Link, useOutletContext } from 'react-router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
@@ -7,7 +8,7 @@ import { HERO_SLIDES } from '../data/mockData';
 import { EnquiryModal } from '../shared/EnquiryModal';
 import { PromoPopup } from './Promopopup ';
 
-import { ProcessedStore, Product, StoreAdminApiItem } from '../../../types/home';
+import { Product } from '../../../types/home';
 import { FeaturedStores } from '../../components/FeaturedStores';
 import { ProductSection } from '../../components/Productssection';
 import { NearbyStoresBanner } from '../../components/NearbyStoresBanner';
@@ -91,14 +92,8 @@ export function HomePage() {
   const [enquiryProduct, setEnquiryProduct] = useState<Product | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  // API State - Stores
-  const [activeAdminIds, setActiveAdminIds] = useState<Set<string> | null>(null);
-  const [stores, setStores] = useState<ProcessedStore[]>([]);
-  const [isLoadingStores, setIsLoadingStores] = useState<boolean>(true);
-
-  // API State - Products
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
+  const { stores, activeAdminIds, isLoadingStores, products, isLoadingProducts } =
+    useOutletContext<CustomerCatalog>();
 
   // API State - Live Metal Rates
   const [metalRates, setMetalRates] = useState<MetalRates | null>(null);
@@ -238,86 +233,6 @@ export function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, [activeAdminIds]);
-
-  // Fetch Stores
-  useEffect(() => {
-    async function fetchStores() {
-      console.log('🏬 [STORES] Starting store fetch process...');
-      setIsLoadingStores(true);
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/store/all?activeOnly=true`, { cache: "no-store" });
-        const json = await response.json();
-
-        if (json.success && Array.isArray(json.storeAdmins)) {
-          const activeAdmins: StoreAdminApiItem[] = json.storeAdmins.filter(
-            (admin: StoreAdminApiItem) => admin.status === 'ACTIVE'
-          );
-          setActiveAdminIds(new Set(activeAdmins.map((admin) => admin.id)));
-          const formattedStores: ProcessedStore[] = activeAdmins
-            .filter((admin: StoreAdminApiItem) => admin.store !== null)
-            .map((admin: StoreAdminApiItem) => {
-              const store = admin.store!;
-              const mainBranchCity = store.branches?.[0]?.city;
-
-              return {
-                id: store.id,
-                name: store.name,
-                logo: store.logo,
-                coverBanner: store.coverBanner,
-                about: store.about,
-                branches: store.branches || [],
-                city: mainBranchCity
-                  ? mainBranchCity.charAt(0).toUpperCase() + mainBranchCity.slice(1)
-                  : 'Main Branch',
-              };
-            });
-
-          setStores(formattedStores);
-        } else {
-          setStores([]);
-        setActiveAdminIds(new Set());
-        }
-      } catch (error) {
-        console.error('❌ [STORES] Error fetching store details:', error);
-        setStores([]);
-        setActiveAdminIds(new Set());
-      } finally {
-        setIsLoadingStores(false);
-      }
-    }
-
-    fetchStores();
-  }, []);
-
-  // Fetch Products
-  useEffect(() => {
-    if (!activeAdminIds) return;
-    const owners = activeAdminIds;
-    async function fetchProducts() {
-      console.log('💎 [PRODUCTS] Starting product fetch process...');
-      setIsLoadingProducts(true);
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/customer/products/all`);
-        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-
-        const json = await response.json();
-        const items = Array.isArray(json) ? json : json.products;
-        // Product.storeId contains the store admin ID, not the branch or store ID.
-        setProducts(Array.isArray(items)
-          ? items.filter((product: Product) => !product.storeId || owners.has(product.storeId.trim()))
-          : []);
-      } catch (error) {
-        console.error('❌ [PRODUCTS] Fetch failed with error:', error);
-        setProducts([]);
-      } finally {
-        setIsLoadingProducts(false);
-      }
-    }
-
-    fetchProducts();
   }, [activeAdminIds]);
 
   // Slideshow Timers

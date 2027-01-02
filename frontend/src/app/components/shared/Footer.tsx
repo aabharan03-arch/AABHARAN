@@ -31,9 +31,7 @@ export function Footer() {
           <div className="flex flex-col gap-lg">
             <h4 className="text-label font-semibold text-white">Explore</h4>
             <div className="flex flex-col gap-sm">
-              {['All Jewellery Stores', 'Rings', 'Necklaces', 'Bangles', 'Diamond Jewellery', 'Bridal Collections'].map(link => (
-                <Link key={link} to="/stores" className="text-label-sm transition-colors hover:text-white" style={{ color: 'rgba(255,255,255,0.6)' }}>{link}</Link>
-              ))}
+              <Link to="/nearby-stores" className="text-label-sm transition-colors hover:text-white" style={{ color: 'rgba(255,255,255,0.6)' }}>Nearby Stores</Link>
             </div>
           </div>
 

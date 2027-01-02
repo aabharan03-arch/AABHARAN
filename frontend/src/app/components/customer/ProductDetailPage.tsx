@@ -307,7 +307,7 @@ export function ProductDetailPage() {
           </p>
           <button
             className="mt-6 w-full px-6 py-3.5 bg-[#04091e] text-white font-bold rounded-xl shadow-md hover:bg-[#04091e]/90 transition-all cursor-pointer"
-            onClick={() => navigate('/stores')}
+            onClick={() => navigate('/nearby-stores')}
           >
             Explore Stores
           </button>
