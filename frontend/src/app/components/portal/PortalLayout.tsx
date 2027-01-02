@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Outlet,
   useLocation,
@@ -12,6 +12,7 @@ import {
 } from '@figma/astraui';
 
 import {
+  Menu,
   Package,
   Settings2,
   MessageSquare,
@@ -59,6 +60,20 @@ interface StoreAdminUser {
 
 export function PortalLayout() {
   const location = useLocation();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const content = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    drawer.current?.close();
+    content.current?.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const closeDrawer = () => drawer.current?.close();
+    desktop.addEventListener('change', closeDrawer);
+    return () => desktop.removeEventListener('change', closeDrawer);
+  }, []);
   const navigate = useNavigate();
 
   const newEnquiries = ENQUIRIES.filter(
@@ -362,7 +377,7 @@ export function PortalLayout() {
 
   return (
     <div
-      className="flex h-screen overflow-hidden"
+      className="portal-shell flex flex-col lg:flex-row h-screen overflow-hidden"
       style={{
         backgroundColor: T.ivory,
       }}
@@ -374,6 +389,24 @@ export function PortalLayout() {
            SIDEBAR
         ================================================= */
 
+        .portal-shell { height: 100dvh; }
+        .portal-content { --gutter: 24px; padding: var(--gutter); overflow-wrap: anywhere; }
+        .portal-content :where(input, textarea, select) { min-width: 0; max-width: 100%; }
+        .portal-content :where(.flex, .grid) > :where(div, section, form) { min-width: 0; }
+        .portal-shell .fixed.inset-0 > div:first-child {
+          max-height: calc(100dvh - 32px);
+          overflow-y: auto;
+        }
+        @media (max-width: 639px) {
+          .portal-content { --gutter: 14px; }
+          .portal-content :is(input, textarea, select) { font-size: 16px !important; }
+          .portal-shell .fixed.inset-0 { padding: 10px; }
+          .portal-content .flex.justify-between { flex-wrap: wrap; row-gap: 10px; }
+          .portal-content .sticky { position: static; }
+        }
+        @media (max-height: 540px) {
+          .portal-content .sticky { position: static; }
+        }
         .portal-sidebar {
           background-color: ${T.navy} !important;
           border-right: 1px solid ${T.navySoft};
@@ -441,8 +474,39 @@ export function PortalLayout() {
           SIDEBAR
       ================================================== */}
 
+      <div className="flex lg:hidden shrink-0 items-center gap-3 bg-[#0f1428] text-white px-3 py-2">
+        <button type="button" aria-label="Open portal menu" aria-haspopup="dialog"
+          className="p-2.5 rounded-lg bg-white/10" onClick={() => drawer.current?.showModal()}>
+          <Menu size={22} />
+        </button>
+        <span className="truncate text-lg font-semibold">{adminName}'s <span style={{ color: T.gold }}>Portal</span></span>
+      </div>
+      <dialog ref={drawer} aria-label="Store admin navigation"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-80 max-w-[90vw] bg-[#0f1428] text-white backdrop:bg-black/50"
+        onClick={event => { if (event.target === event.currentTarget) drawer.current?.close(); }}>
+        <div className="min-h-full flex flex-col gap-5 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate font-semibold">{adminName}'s Portal</span>
+            <button type="button" aria-label="Close portal menu" className="p-3" onClick={() => drawer.current?.close()}><X size={20} /></button>
+          </div>
+          <nav className="flex flex-col gap-1">
+            {secondaryNavItems.map(({ path, label, icon: Icon }) => (
+              <button key={path} type="button" aria-current={isRouteActive(path) ? 'page' : undefined}
+                className="flex items-center gap-3 rounded-xl px-4 py-3.5 text-left aria-[current=page]:bg-white/10 aria-[current=page]:text-[#e3c476]"
+                onClick={() => { drawer.current?.close(); navigate(path); }}>
+                <Icon size={19} />{label}
+              </button>
+            ))}
+          </nav>
+          <button type="button" className="mt-auto flex items-center gap-3 p-4 border-t border-white/15"
+            onClick={() => { drawer.current?.close(); setLogoutConfirmOpen(true); }}>
+            <LogOut size={19} /> Log out
+          </button>
+        </div>
+      </dialog>
+
       <div
-        className="portal-sidebar flex flex-col"
+        className="portal-sidebar hidden lg:flex flex-col overflow-y-auto"
         style={{
           width: '260px',
           flexShrink: 0,
@@ -623,7 +687,8 @@ export function PortalLayout() {
       ================================================== */}
 
       <main
-        className="flex-1 p-2xl overflow-y-auto"
+        ref={content}
+        className="portal-content min-w-0 min-h-0 flex-1 overflow-y-auto"
         style={{
           backgroundColor: T.ivory,
         }}

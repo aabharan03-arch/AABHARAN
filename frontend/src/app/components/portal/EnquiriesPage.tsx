@@ -891,7 +891,7 @@ export function EnquiriesPage() {
 
             {/* Modal body */}
             <div className="flex flex-col gap-md" style={{ padding: '22px 26px', fontFamily: 'Inter, var(--font-family-sans)' }}>
-              <div className="grid grid-cols-2 gap-md">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
                 <div style={{ backgroundColor: T.ivory, borderRadius: '12px', padding: '14px' }}>
                   <p style={{ fontSize: '11px', color: T.muted, marginBottom: '5px' }}>Customer Name</p>
                   <p style={{ fontSize: '14px', fontWeight: 600, color: T.navy }}>{selectedEnquiry.customerName}</p>

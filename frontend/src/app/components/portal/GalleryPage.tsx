@@ -58,9 +58,9 @@ export function GalleryPage() {
         </Button>
       </div>
 
-      <div className="flex gap-xl">
+      <div className="flex flex-col md:flex-row gap-xl">
         {/* Collections Sidebar */}
-        <div className="w-56 flex-shrink-0">
+        <div className="w-full md:w-56 flex-shrink-0">
           <div className="bg-surface-bg rounded-corner-lg border border-border-secondary overflow-hidden">
             <div className="p-lg border-b border-border-primary">
               <p className="text-label-sm font-semibold text-text-primary">Collections</p>

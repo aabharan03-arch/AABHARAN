@@ -240,7 +240,7 @@ export function StoreImagesPage() {
         color: T.navy,
       }}
     >
-      <div className="p-5 md:p-7 lg:p-9 space-y-7">
+      <div className="p-0 lg:p-2 space-y-7">
 
         {/* ==================================================
             HEADER

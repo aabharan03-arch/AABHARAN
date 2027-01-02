@@ -712,7 +712,7 @@ export function ProductsPage() {
 
       {/* LOADING */}
       {loading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-xl">
           {Array.from({ length: 6 }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
@@ -761,7 +761,7 @@ export function ProductsPage() {
 
       {/* PRODUCTS GRID */}
       {!loading && !loadError && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-xl">
           <AnimatePresence>
             {filtered.map(product => (
               <ProductCard

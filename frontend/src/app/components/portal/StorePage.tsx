@@ -159,7 +159,7 @@ interface ToastMessage {
 
 function ToastContainer({ toasts, onClose }: { toasts: ToastMessage[]; onClose: (id: number) => void }) {
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0">
+    <div className="fixed bottom-5 right-0 sm:right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0">
       {toasts.map(toast => (
         <div
           key={toast.id}
@@ -511,7 +511,7 @@ export function StorePage() {
 
       {/* Sticky Fixed Header */}
       <div
-        className="sticky top-0 z-30 border-b border-[#eeead9] -mx-6 px-6 sm:-mx-8 sm:px-8 -mt-6 pt-6 pb-4"
+        className="sticky top-0 z-30 border-b border-[#eeead9] px-4 sm:px-6 py-4 rounded-t-2xl"
         style={{ backgroundColor: '#ffffff' }}
       >
         <div className="flex items-center justify-between flex-wrap gap-lg">
@@ -533,7 +533,7 @@ export function StorePage() {
       )}
 
       {/* Tab Bar */}
-      <div className="flex gap-xl" style={{ borderBottom: `1px solid ${ T.ivoryShade } ` }}>
+      <div className="flex gap-3 sm:gap-xl overflow-x-auto" style={{ borderBottom: `1px solid ${ T.ivoryShade } ` }}>
         {TABS.map(tab => {
           const active = activeTab === tab.key;
           return (
@@ -566,7 +566,7 @@ export function StorePage() {
           <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '22px', border: `1px solid ${ T.ivoryShade } ` }}>
             <h2 style={{ fontFamily: 'Fraunces, serif', fontSize: '16px', fontWeight: 500, color: T.navy, marginBottom: '18px' }}>Brand Assets</h2>
             <div className="flex flex-col gap-lg">
-              <div className="flex items-center gap-xl">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <div style={{ width: '64px', height: '64px', borderRadius: '50%', overflow: 'hidden', border: `2px solid ${ T.ivoryShade } `, flexShrink: 0, backgroundColor: T.ivory }}>
                   {store.logo ? <img src={store.logo} alt="Logo" className="w-full h-full object-cover" /> : null}
                 </div>
@@ -896,7 +896,7 @@ export function StorePage() {
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-lg">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-lg">
                   <div style={{ backgroundColor: T.ivory, borderRadius: '10px', padding: '12px' }}>
                     <p style={{ fontSize: '11px', color: T.muted, marginBottom: '4px' }}>Address</p>
                     <p style={{ fontSize: '13px', color: T.navy }}>{branch.address}</p>
@@ -984,7 +984,7 @@ function StorePageSkeleton() {
         <div style={{ height: '14px', width: '280px', backgroundColor: T.ivoryShade, borderRadius: '4px' }} />
       </div>
 
-      <div className="flex gap-xl" style={{ borderBottom: `1px solid ${ T.ivoryShade } `, paddingBottom: '12px' }}>
+      <div className="flex gap-3 sm:gap-xl overflow-x-auto" style={{ borderBottom: `1px solid ${ T.ivoryShade } `, paddingBottom: '12px' }}>
         <div style={{ height: '20px', width: '130px', backgroundColor: T.ivoryShade, borderRadius: '4px' }} />
         <div style={{ height: '20px', width: '100px', backgroundColor: T.ivoryShade, borderRadius: '4px' }} />
       </div>
@@ -993,7 +993,7 @@ function StorePageSkeleton() {
         <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '22px', border: `1px solid ${ T.ivoryShade } ` }}>
           <div style={{ height: '18px', width: '120px', backgroundColor: T.ivoryShade, borderRadius: '4px', marginBottom: '18px' }} />
           <div className="flex flex-col gap-lg">
-            <div className="flex items-center gap-xl">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: T.ivoryShade }} />
               <div className="flex flex-col gap-xs">
                 <div style={{ height: '14px', width: '100px', backgroundColor: T.ivoryShade, borderRadius: '4px' }} />

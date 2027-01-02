@@ -246,10 +246,10 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-screen bg-[#FAF8F5] text-[#1A1A1A] font-sans relative">
+    <div className="flex-1 flex flex-col min-h-full bg-[#FAF8F5] text-[#1A1A1A] font-sans relative">
       
       {/* TOAST NOTIFICATION CONTAINER */}
-      <div className="fixed top-5 right-5 z-[60] flex flex-col gap-3 max-w-sm w-full pointer-events-none">
+      <div className="fixed top-5 right-0 px-3 sm:right-5 z-[60] flex flex-col gap-3 max-w-sm w-full pointer-events-none">
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -278,13 +278,13 @@ export default function CategoriesPage() {
       </div>
 
       {/* FIXED / STICKY HEADER */}
-      <header className="sticky top-0 z-30 bg-[#FAF8F5]/80 backdrop-blur-md border-b border-amber-900/5 px-10 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
+      <header className="sticky top-0 z-30 bg-[#FAF8F5]/80 backdrop-blur-md border-b border-amber-900/5 px-1 py-4 sm:px-5 lg:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
         <div>
           <h1 className="text-3xl font-serif text-[#121625] font-normal">Categories</h1>
           <div className="w-12 h-0.5 bg-amber-600/40 mt-1"></div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           {/* Quick Search Bar */}
           <div className="relative">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -293,13 +293,13 @@ export default function CategoriesPage() {
               placeholder="Filter categories..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-full bg-white/90 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 w-48 md:w-60 transition-all"
+              className="pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-full bg-white/90 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 w-full sm:w-48 xl:w-60 transition-all"
             />
           </div>
 
           <button
             onClick={handleOpenCreateModal}
-            className="flex items-center gap-2 bg-[#121625] hover:bg-[#1a2035] text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-md shrink-0"
+            className="flex items-center justify-center gap-2 bg-[#121625] hover:bg-[#1a2035] text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all shadow-md shrink-0"
           >
             <Plus size={16} />
             Add Category
@@ -308,7 +308,7 @@ export default function CategoriesPage() {
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <section className="px-10 py-6 flex-1">
+      <section className="px-1 py-4 sm:px-5 lg:px-6 flex-1">
         {error && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
             {error}
@@ -317,7 +317,7 @@ export default function CategoriesPage() {
 
         {/* SKELETON LOADING STATE */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
@@ -343,7 +343,7 @@ export default function CategoriesPage() {
           </div>
         ) : filteredCategories.length === 0 ? (
           /* EMPTY STATE */
-          <div className="bg-white rounded-2xl border border-amber-900/10 p-12 text-center shadow-sm max-w-2xl mx-auto mt-6">
+          <div className="bg-white rounded-2xl border border-amber-900/10 p-5 sm:p-10 text-center shadow-sm max-w-2xl mx-auto mt-6">
             <div className="w-12 h-12 bg-amber-50 text-amber-800 rounded-full flex items-center justify-center mx-auto mb-4">
               <FolderTree size={24} />
             </div>
@@ -373,7 +373,7 @@ export default function CategoriesPage() {
           </div>
         ) : (
           /* CATEGORIES GRID */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredCategories.map((cat) => (
               <div
                 key={cat.id}

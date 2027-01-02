@@ -129,7 +129,7 @@ export function PortalLoginPage() {
             animate={{ opacity: 1, y: 0 }}
             className="w-full"
           >
-            <div className="bg-white rounded-[32px] border border-gray-200 shadow-xl shadow-[#04091e]/5 p-8 md:p-10">
+            <div className="bg-white rounded-[32px] border border-gray-200 shadow-xl shadow-[#04091e]/5 p-5 md:p-10">
               
               <div className="flex lg:hidden items-center justify-center gap-3 mb-8">
                 <img src={logo} alt="Aabharan Logo" className="w-12 h-12 object-cover rounded-full border border-gray-200 shadow-sm" />
