@@ -79,7 +79,7 @@ interface StoreLocation {
 
 function flattenStores(storeAdmins: ApiStoreAdmin[]): StoreLocation[] {
   return storeAdmins
-    .filter((sa) => sa.store !== null)
+    .filter((sa) => sa.status === 'ACTIVE' && sa.store !== null)
     .flatMap((sa) => {
       const store = sa.store as ApiStore;
       return (store.branches || [])
@@ -106,33 +106,6 @@ function flattenStores(storeAdmins: ApiStoreAdmin[]): StoreLocation[] {
     });
 }
 
-// ---------------------------------------------------------------------------
-// Local cache — avoids re-hitting /api/store-admins on every visit/remount.
-// Stores the already-flattened branch list plus a timestamp; a fresh network
-// fetch only happens once the cache is missing or older than CACHE_TTL_MS.
-// ---------------------------------------------------------------------------
-const CACHE_KEY = 'nearby-stores:v1';
-const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
-
-function readStoreCache(): StoreLocation[] | null {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { savedAt: number; locations: StoreLocation[] };
-    if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
-    return parsed.locations;
-  } catch {
-    return null;
-  }
-}
-
-function writeStoreCache(locations: StoreLocation[]) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), locations }));
-  } catch {
-    // ignore quota / private-mode errors — cache is a best-effort optimization
-  }
-}
 
 // Component to dynamically re-center the map when a user clicks a store
 function MapController({ center, zoom }: { center: [number, number]; zoom: number }) {
@@ -168,7 +141,7 @@ const createCustomMarker = (isActive: boolean) =>
 const DEFAULT_CENTER: [number, number] = [20.5937, 78.9629]; // India, used only until real data/location arrives
 
 // ---------------------------------------------------------------------------
-// Skeleton loading placeholders — shown only on a cold load (no cache hit).
+// Skeleton loading placeholders.
 // ---------------------------------------------------------------------------
 function SkeletonCard() {
   return (
@@ -255,34 +228,22 @@ export default function NearbyStoresPage() {
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
 
-  // ---- Fetch real store/branch data — served from a local cache when ----
-  // available so we don't hit the API on every mount/navigation. A fresh
-  // network call only happens on a cache miss/expiry, and it silently
-  // revalidates the cache in the background otherwise.
   useEffect(() => {
     const controller = new AbortController();
 
-    const cached = readStoreCache();
-    if (cached) {
-      setAllLocations(cached);
-      setSelectedBranchId(cached[0]?.branchId ?? null);
-      setLoading(false);
-    }
-
     async function loadStores() {
-      if (!cached) setLoading(true);
+      setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/store/all`, { signal: controller.signal });
+        const res = await fetch(`${API_BASE_URL}/api/admin/store/all?activeOnly=true`, { signal: controller.signal, cache: 'no-store' });
         if (!res.ok) throw new Error(`Request failed (${res.status})`);
         const json: ApiResponse = await res.json();
         if (!json.success) throw new Error('API returned an error');
         const locations = flattenStores(json.storeAdmins || []);
         setAllLocations(locations);
         setSelectedBranchId((prev) => prev ?? locations[0]?.branchId ?? null);
-        writeStoreCache(locations);
       } catch (err) {
-        if ((err as Error).name !== 'AbortError' && !cached) {
+        if ((err as Error).name !== 'AbortError') {
           setError('Could not load stores. Please try again.');
         }
       } finally {

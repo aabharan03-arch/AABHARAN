@@ -14,11 +14,8 @@ import { NearbyStoresBanner } from '../../components/NearbyStoresBanner';
 import { PromoOffersSlider } from '../../components/PromoOffersSlider';
 import { API_BASE_URL } from '../../lib/api';
 
-const STORES_CACHE_KEY = 'aabharan_stores_cache';
-const PRODUCTS_CACHE_KEY = 'aabharan_products_cache';
-const CACHE_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes cache duration
 
-const COVER_PHOTOS_API = `${API_BASE_URL}/api/admin/store-imgs?type=COVER_PHOTO`;
+const COVER_PHOTOS_API = `${API_BASE_URL}/api/admin/store-imgs?activeOnly=true&type=COVER_PHOTO`;
 const METAL_RATES_API = 'https://suvarnagold-16e5.vercel.app/api/rates';
 const RATES_REFRESH_MS = 5 * 60 * 1000; // refresh live rates every 5 minutes
 
@@ -95,6 +92,7 @@ export function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   // API State - Stores
+  const [activeAdminIds, setActiveAdminIds] = useState<Set<string> | null>(null);
   const [stores, setStores] = useState<ProcessedStore[]>([]);
   const [isLoadingStores, setIsLoadingStores] = useState<boolean>(true);
 
@@ -154,6 +152,7 @@ export function HomePage() {
   // 2. API returns at least 1 usable image -> use ONLY API images.
   // 3. API images link to their respective store using storeId.
   useEffect(() => {
+    if (!activeAdminIds) return;
     let cancelled = false;
 
     async function fetchCoverPhotos() {
@@ -178,6 +177,7 @@ export function HomePage() {
           json?.success && Array.isArray(json?.images) ? json.images : [];
 
         const apiImages = rawImages
+          .filter((image) => activeAdminIds.has(image.storeAdminId ?? ""))
           .filter(isUsableCoverPhoto)
           .sort((a, b) => {
             const aOrder =
@@ -238,37 +238,24 @@ export function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [activeAdminIds]);
 
-  // Fetch and Cache Stores
+  // Fetch Stores
   useEffect(() => {
     async function fetchStores() {
       console.log('🏬 [STORES] Starting store fetch process...');
       setIsLoadingStores(true);
 
       try {
-        const cachedData = localStorage.getItem(STORES_CACHE_KEY);
-        if (cachedData) {
-          const { data, timestamp } = JSON.parse(cachedData);
-          const ageInMs = Date.now() - timestamp;
-          const isFresh = ageInMs < CACHE_EXPIRY_MS;
-
-          if (isFresh && Array.isArray(data) && data.length > 0) {
-            setStores(data);
-            setIsLoadingStores(false);
-            return;
-          }
-        }
-      } catch (err) {
-        console.warn('⚠️ [STORES] Failed to parse cached stores:', err);
-      }
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/store/all`);
+        const response = await fetch(`${API_BASE_URL}/api/admin/store/all?activeOnly=true`, { cache: "no-store" });
         const json = await response.json();
 
         if (json.success && Array.isArray(json.storeAdmins)) {
-          const formattedStores: ProcessedStore[] = json.storeAdmins
+          const activeAdmins: StoreAdminApiItem[] = json.storeAdmins.filter(
+            (admin: StoreAdminApiItem) => admin.status === 'ACTIVE'
+          );
+          setActiveAdminIds(new Set(activeAdmins.map((admin) => admin.id)));
+          const formattedStores: ProcessedStore[] = activeAdmins
             .filter((admin: StoreAdminApiItem) => admin.store !== null)
             .map((admin: StoreAdminApiItem) => {
               const store = admin.store!;
@@ -288,16 +275,14 @@ export function HomePage() {
             });
 
           setStores(formattedStores);
-          localStorage.setItem(
-            STORES_CACHE_KEY,
-            JSON.stringify({ data: formattedStores, timestamp: Date.now() })
-          );
         } else {
           setStores([]);
+        setActiveAdminIds(new Set());
         }
       } catch (error) {
         console.error('❌ [STORES] Error fetching store details:', error);
         setStores([]);
+        setActiveAdminIds(new Set());
       } finally {
         setIsLoadingStores(false);
       }
@@ -306,45 +291,24 @@ export function HomePage() {
     fetchStores();
   }, []);
 
-  // Fetch and Cache Products
+  // Fetch Products
   useEffect(() => {
+    if (!activeAdminIds) return;
+    const owners = activeAdminIds;
     async function fetchProducts() {
       console.log('💎 [PRODUCTS] Starting product fetch process...');
       setIsLoadingProducts(true);
-
-      try {
-        const cachedData = localStorage.getItem(PRODUCTS_CACHE_KEY);
-        if (cachedData) {
-          const { data, timestamp } = JSON.parse(cachedData);
-          const ageInMs = Date.now() - timestamp;
-          const isFresh = ageInMs < CACHE_EXPIRY_MS;
-
-          if (isFresh && Array.isArray(data) && data.length > 0) {
-            setProducts(data);
-            setIsLoadingProducts(false);
-            return;
-          }
-        }
-      } catch (err) {
-        console.warn('⚠️ [PRODUCTS] Failed to parse cached products:', err);
-      }
 
       try {
         const response = await fetch(`${API_BASE_URL}/api/customer/products/all`);
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
         const json = await response.json();
-        if (json.success && Array.isArray(json.products)) {
-          setProducts(json.products);
-          localStorage.setItem(
-            PRODUCTS_CACHE_KEY,
-            JSON.stringify({ data: json.products, timestamp: Date.now() })
-          );
-        } else if (Array.isArray(json)) {
-          setProducts(json);
-        } else {
-          setProducts([]);
-        }
+        const items = Array.isArray(json) ? json : json.products;
+        // Product.storeId contains the store admin ID, not the branch or store ID.
+        setProducts(Array.isArray(items)
+          ? items.filter((product: Product) => !product.storeId || owners.has(product.storeId.trim()))
+          : []);
       } catch (error) {
         console.error('❌ [PRODUCTS] Fetch failed with error:', error);
         setProducts([]);
@@ -354,7 +318,7 @@ export function HomePage() {
     }
 
     fetchProducts();
-  }, []);
+  }, [activeAdminIds]);
 
   // Slideshow Timers
   useEffect(() => {
@@ -371,7 +335,7 @@ export function HomePage() {
   return (
     <div className="bg-[#f9f7ee] min-h-screen" style={{ fontFamily: 'var(--font-family-sans)' }}>
       {/* Promotional Popup */}
-      <PromoPopup
+      {activeAdminIds && <PromoPopup activeAdminIds={activeAdminIds}
         imageUrl="/images/gift-box.jpg"
         eyebrow="FREE"
         title="GIFT BOX"
@@ -380,7 +344,7 @@ export function HomePage() {
         note="Worth ₹299"
         ctaText="Shop Now"
         ctaLink="/products"
-      />
+      />}
 
       {/* Live Metal Rates - sits directly below the fixed site header */}
       <div className="sticky top-[75px] z-[40] w-full border-b border-[#d6b85f]/30 bg-[#04091e]/95 shadow-md backdrop-blur-md">
@@ -766,7 +730,7 @@ export function HomePage() {
       <FeaturedStores stores={stores} isLoading={isLoadingStores} />
 
       {/* Promotional Stores Offer Slider */}
-      <PromoOffersSlider />
+      {activeAdminIds && <PromoOffersSlider activeAdminIds={activeAdminIds} />}
 
       {/* Products Component */}
       <ProductSection

@@ -16,6 +16,9 @@ export async function GET(req: Request) {
   try {
     // 1. Fetch StoreAdmins with nested Store, Branch, and active Subscription+Plan relations
     const storeAdmins = await prisma.storeAdmin.findMany({
+      where: new URL(req.url).searchParams.get('activeOnly') === 'true'
+        ? { status: 'ACTIVE' }
+        : {},
       select: {
         id: true,
         name: true,

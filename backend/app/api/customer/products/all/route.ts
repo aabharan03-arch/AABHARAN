@@ -37,6 +37,7 @@ export async function GET(req: Request) {
       storeAdminIds.length > 0
         ? await prisma.storeAdmin.findMany({
             where: {
+              status: 'ACTIVE',
               id: {
                 in: storeAdminIds,
               },
@@ -77,7 +78,10 @@ export async function GET(req: Request) {
     }
 
     // 5. Build product response
-    const formattedProducts = products.map(
+    const activeIds = new Set(storeAdmins.map((admin) => admin.id));
+    const formattedProducts = products
+      .filter((product) => !product.storeId || activeIds.has(product.storeId.trim()))
+      .map(
       (product: any) => {
         const matchedStore = product.storeId
           ? storeMap.get(product.storeId.trim())

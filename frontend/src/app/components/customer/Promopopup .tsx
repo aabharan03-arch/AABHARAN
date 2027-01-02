@@ -10,13 +10,14 @@ const POPUP_STORAGE_KEY = "first_photo_popup_last_shown";
 const POPUP_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 const FIRST_PHOTO_API =
-  "https://aabharan.vercel.app/api/admin/store-imgs?type=FIRST_PHOTO";
+  "https://aabharan.vercel.app/api/admin/store-imgs?activeOnly=true&type=FIRST_PHOTO";
 
 // -----------------------------------------------------------------------------
 // TYPES
 // -----------------------------------------------------------------------------
 
 interface StoreImage {
+  storeAdminId?: string;
   id?: string;
   img?: string;
   imageUrl?: string;
@@ -27,6 +28,7 @@ interface StoreImage {
 }
 
 interface PromoPopupProps {
+  activeAdminIds: ReadonlySet<string>;
   eyebrow?: string;
   title?: string;
   highlightedText?: string;
@@ -106,6 +108,7 @@ function extractImageUrl(data: any): string | null {
 // -----------------------------------------------------------------------------
 
 export function PromoPopup({
+  activeAdminIds,
   eyebrow = "FREE",
   title = "GIFT BOX",
   highlightedText = "FREE Gift Box",
@@ -176,7 +179,10 @@ export function PromoPopup({
 
           console.log("[PromoPopup] FIRST_PHOTO response:", data);
 
-          const imageUrl = extractImageUrl(data);
+          const images = Array.isArray(data.images)
+            ? data.images.filter((image: StoreImage) => activeAdminIds.has(image.storeAdminId ?? ""))
+            : [];
+          const imageUrl = extractImageUrl({ images });
 
           if (imageUrl) {
             setPromoImage(imageUrl);
@@ -223,7 +229,7 @@ export function PromoPopup({
         clearTimeout(timer);
       }
     };
-  }, []);
+  }, [activeAdminIds]);
 
   // ---------------------------------------------------------------------------
   // Close popup

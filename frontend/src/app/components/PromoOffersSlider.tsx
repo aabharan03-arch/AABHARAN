@@ -17,7 +17,7 @@ export interface StoreImageAPI {
   updatedAt: string;
 }
 
-export function PromoOffersSlider() {
+export function PromoOffersSlider({ activeAdminIds }: { activeAdminIds: ReadonlySet<string> }) {
   const [images, setImages] = useState<StoreImageAPI[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -27,13 +27,13 @@ export function PromoOffersSlider() {
     async function fetchAdvertiseImages() {
       try {
         setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/api/admin/store-imgs?type=ADVERTISE_PHOTO`);
+        const response = await fetch(`${API_BASE_URL}/api/admin/store-imgs?activeOnly=true&type=ADVERTISE_PHOTO`);
         const data = await response.json();
 
         if (data.success && Array.isArray(data.images)) {
           // Filter exclusively for active ADVERTISE_PHOTO items
           const filtered = data.images.filter(
-            (item: StoreImageAPI) => item.type === 'ADVERTISE_PHOTO' && item.isActive
+            (item: StoreImageAPI) => item.type === 'ADVERTISE_PHOTO' && item.isActive && activeAdminIds.has(item.storeAdminId)
           );
           setImages(filtered);
         } else {
@@ -48,7 +48,7 @@ export function PromoOffersSlider() {
     }
 
     fetchAdvertiseImages();
-  }, []);
+  }, [activeAdminIds]);
 
   // Automatic slide rotation if multiple images exist
   useEffect(() => {

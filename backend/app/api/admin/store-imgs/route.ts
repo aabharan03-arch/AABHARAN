@@ -207,6 +207,9 @@ export async function GET(req: Request) {
     const images =
       await prisma.storeAdminImg.findMany({
         where: {
+          ...(searchParams.get('activeOnly') === 'true'
+            ? { storeAdmin: { status: 'ACTIVE' as const } }
+            : {}),
           ...(type
             ? {
                 type,
