@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -8,8 +8,6 @@ import {
   Heart,
   Eye,
   Sparkles,
-  ChevronDown,
-  Check,
   MessageCircle,
 } from 'lucide-react';
 
@@ -49,29 +47,24 @@ interface ProductSectionProps {
 
   isLoading: boolean;
 
-  selectedCategory: string;
-
-  selectedMetal?: string;
-
-  onCategoryChange: (category: string) => void;
-
-  onMetalChange?: (metal: string) => void;
-
   onEnquire: (product: Product) => void;
 }
 
 import { API_BASE_URL } from '../lib/api';
 
-const CATEGORIES_LIST = [
-  'All',
-  'Rings',
-  'Necklaces',
-  'Earrings',
-  'Bracelets',
-  'Bangles',
-];
+const METALS_LIST = ['All Metals', 'Gold', 'Silver', 'Diamond'] as const;
 
-const METALS_LIST = ['All Metals', 'Gold', 'Silver', 'Diamond'];
+const metalPatterns = {
+  Gold: /\bgold\b/i,
+  Silver: /\bsilver\b/i,
+  Diamond: /\bdiamonds?\b/i,
+};
+
+function matchesMaterial(product: Product, metal: typeof METALS_LIST[number]) {
+  if (metal === 'All Metals') return true;
+  const labels = [product.category, product.metalType].join(' ').replace(/_/g, ' ');
+  return metalPatterns[metal].test(labels);
+}
 
 // ---- Wishlist API helpers ----
 
@@ -153,31 +146,9 @@ export function ProductSection({
 
   isLoading = false,
 
-  selectedCategory = 'All',
-
-  selectedMetal: externalMetal,
-
-  onCategoryChange,
-
-  onMetalChange,
-
   onEnquire,
 }: ProductSectionProps) {
-  const [internalMetal, setInternalMetal] =
-    useState('All Metals');
-
-  const activeMetal =
-    externalMetal !== undefined
-      ? externalMetal
-      : internalMetal;
-
-  // Dropdown Open States
-
-  const [isCategoryOpen, setIsCategoryOpen] =
-    useState(false);
-
-  const [isMetalOpen, setIsMetalOpen] =
-    useState(false);
+  const [activeMetal, setActiveMetal] = useState<typeof METALS_LIST[number]>('All Metals');
 
   // Wishlist state — lifted here so it's fetched once, not per-card,
 
@@ -190,12 +161,6 @@ export function ProductSection({
   const [wishlistLoaded, setWishlistLoaded] =
     useState(false);
 
-  const categoryRef =
-    useRef<HTMLDivElement>(null);
-
-  const metalRef =
-    useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     fetchWishlistIds().then((ids) => {
       setLikedIds(new Set(ids));
@@ -203,63 +168,6 @@ export function ProductSection({
       setWishlistLoaded(true);
     });
   }, []);
-
-  // Close dropdowns on outside click
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        categoryRef.current &&
-        !categoryRef.current.contains(
-          event.target as Node
-        )
-      ) {
-        setIsCategoryOpen(false);
-      }
-
-      if (
-        metalRef.current &&
-        !metalRef.current.contains(
-          event.target as Node
-        )
-      ) {
-        setIsMetalOpen(false);
-      }
-    }
-
-    document.addEventListener(
-      'mousedown',
-      handleClickOutside
-    );
-
-    return () =>
-      document.removeEventListener(
-        'mousedown',
-        handleClickOutside
-      );
-  }, []);
-
-  const handleMetalSelect = (
-    metal: string
-  ) => {
-    if (onMetalChange) {
-      onMetalChange(metal);
-    } else {
-      setInternalMetal(metal);
-    }
-
-    setIsMetalOpen(false);
-  };
-
-  const handleCategorySelect = (
-    category: string
-  ) => {
-    if (onCategoryChange) {
-      onCategoryChange(category);
-    }
-
-    setIsCategoryOpen(false);
-  };
 
   // Toggle a single product's liked state — optimistic, reverts on API failure.
 
@@ -306,43 +214,18 @@ export function ProductSection({
     }
   };
 
-  // Combined Category + Metal Filter Logic
-
-  const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
-      const matchesCategory =
-        selectedCategory === 'All' ||
-        p.category === selectedCategory;
-
-      const matchesMetal =
-        activeMetal === 'All Metals' ||
-        (p.metalType &&
-          p.metalType.toLowerCase() ===
-            activeMetal.toLowerCase());
-
-      return matchesCategory && matchesMetal;
-    });
-  }, [
-    products,
-    selectedCategory,
-    activeMetal,
-  ]);
-
-  const handleResetFilters = () => {
-    if (onCategoryChange) {
-      onCategoryChange('All');
-    }
-
-    handleMetalSelect('All Metals');
-  };
+  const filteredProducts = useMemo(
+    () => products.filter(product => matchesMaterial(product, activeMetal)),
+    [products, activeMetal]
+  );
 
   return (
     <section className="py-16 bg-[#f9f7ee]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Header & Clean Dropdown Filter Bar */}
+        {/* Collection and material filters */}
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 border-b border-black/5 pb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7 border-b border-black/5 pb-6">
 
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-amber-900/60 mb-1 block">
@@ -354,7 +237,28 @@ export function ProductSection({
             </h2>
           </div>
 
-          {/* Filter Dropdowns Container */}
+          <div role="group" aria-label="Filter by material" className="flex flex-wrap gap-2">
+            {METALS_LIST.map(metal => (
+              <button
+                key={metal}
+                type="button"
+                aria-pressed={activeMetal === metal}
+                onClick={() => setActiveMetal(metal)}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#04091e]/15 bg-white px-3 sm:px-5 text-xs sm:text-sm font-semibold text-[#04091e] transition-colors hover:border-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 aria-pressed:bg-[#04091e] aria-pressed:text-white"
+              >
+                {metal !== 'All Metals' && (
+                  <span aria-hidden="true" className="h-3 w-3 rounded-full border border-black/10"
+                    style={{ background: {
+                      Gold: 'linear-gradient(135deg,#fef3bf,#bf871d)',
+                      Silver: 'linear-gradient(135deg,#fff,#929cae)',
+                      Diamond: 'linear-gradient(135deg,#ecfeff,#7dd3fc)',
+                    }[metal] }}
+                  />
+                )}
+                {metal}
+              </button>
+            ))}
+          </div>
 
         </div>
 
@@ -410,23 +314,17 @@ export function ProductSection({
             </h3>
 
             <p className="text-gray-500 text-sm mt-1 max-w-xs mx-auto">
-              We couldn't find any{' '}
-              {activeMetal !==
-              'All Metals'
-                ? activeMetal
-                : ''}{' '}
-              items matching "
-              {selectedCategory}".
+              {activeMetal === 'All Metals'
+                ? 'No products are available right now.'
+                : 'No ' + activeMetal.toLowerCase() + ' products are available right now.'}
             </p>
 
             <button
               type="button"
-              onClick={
-                handleResetFilters
-              }
+              onClick={() => setActiveMetal('All Metals')}
               className="mt-6 px-6 py-2.5 bg-[#04091e] text-white text-xs font-bold rounded-full uppercase tracking-wider hover:bg-black transition-colors cursor-pointer"
             >
-              Reset All Filters
+              Show all products
             </button>
           </div>
         )}

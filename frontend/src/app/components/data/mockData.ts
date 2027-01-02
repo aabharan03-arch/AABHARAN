@@ -102,6 +102,7 @@ export const CATEGORIES = [
 export const METAL_TYPES = [
   'All', '22K Gold', '24K Gold', '18K Gold', 'Silver', 'Sterling Silver',
   'Diamond', 'Platinum',
+  '80 Hall Mark', '92.5 Hall Mark', '999 Hall mark',
 ];
 
 export const PRODUCTS: Product[] = [];

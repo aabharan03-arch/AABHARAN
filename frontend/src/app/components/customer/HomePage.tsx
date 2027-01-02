@@ -90,7 +90,6 @@ export function HomePage() {
   const [isLoadingCoverPhotos, setIsLoadingCoverPhotos] = useState(true);
 
   const [enquiryProduct, setEnquiryProduct] = useState<Product | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState('All');
 
   const { stores, activeAdminIds, isLoadingStores, products, isLoadingProducts } =
     useOutletContext<CustomerCatalog>();
@@ -651,8 +650,6 @@ export function HomePage() {
       <ProductSection
         products={products}
         isLoading={isLoadingProducts}
-        selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
         onEnquire={(prod) => setEnquiryProduct(prod)}
       />
 
