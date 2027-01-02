@@ -261,7 +261,7 @@ export function HomePage() {
       />}
 
       {/* Live Metal Rates - sits directly below the fixed site header */}
-      <div className="sticky top-[75px] z-[40] w-full border-b border-[#d6b85f]/30 bg-[#04091e]/95 shadow-md backdrop-blur-md">
+      <div className="sticky top-[calc(7.5rem+1px)] md:top-[calc(5rem+1px)] z-[40] w-full border-b border-[#d6b85f]/30 bg-[#04091e]/95 shadow-md backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-3 py-2.5 sm:justify-center sm:gap-3 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="shrink-0 pr-1 sm:pr-2">
             <div className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#d6b85f] sm:text-[10px]">

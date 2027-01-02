@@ -91,19 +91,19 @@ export function CustomerNav({ catalog }: { catalog: CustomerCatalog }) {
     <>
       <header className="sticky top-0 z-50 bg-[#04091E] border-b border-white/10 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-8 h-20">
+          <div className="flex flex-wrap items-center pb-3 md:flex-nowrap md:gap-8 md:h-20 md:pb-0">
 
             {/* Logo */}
               <img
                 src={logo}
               
                 alt="Aabharan Logo"
-                className="h-17 w-22 l object-cover"
+                className="h-16 w-22 object-contain md:h-17 md:object-cover"
               />
 
-            {/* Search bar — desktop */}
-            <div className="hidden md:block flex-1 max-w-2xl ml-4">
-              <ProductSearch catalog={catalog} />
+            {/* Search below the logo on phones and inline on larger screens */}
+            <div className="order-last w-full min-w-0 md:order-none md:flex-1 md:max-w-2xl md:ml-4">
+              <ProductSearch catalog={catalog} onSearchFocus={() => setMenuOpen(false)} />
             </div>
 
             {/* Desktop nav links */}
@@ -189,9 +189,8 @@ export function CustomerNav({ catalog }: { catalog: CustomerCatalog }) {
 
         {/* Mobile menu */}
         {menuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#04091E] absolute w-full shadow-2xl z-50">
+          <div className="md:hidden absolute top-full inset-x-0 max-h-[calc(100dvh-7.5rem)] overflow-y-auto border-t border-white/10 bg-[#04091E] w-full shadow-2xl z-50">
             <div className="p-6 flex flex-col gap-6">
-              <ProductSearch catalog={catalog} onSelect={() => setMenuOpen(false)} />
               <nav className="flex flex-col gap-2">
                 {[
                   { label: 'Home', to: '/' },

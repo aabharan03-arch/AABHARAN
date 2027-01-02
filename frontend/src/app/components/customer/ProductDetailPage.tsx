@@ -566,7 +566,7 @@ export function ProductDetailPage() {
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
               {relatedProducts.map((p) => (
                 <RelatedProductCard key={p.id} product={p} />
               ))}
@@ -591,7 +591,7 @@ function RelatedProductCard({ product }: { product: Product }) {
       className="bg-white rounded-[24px] overflow-hidden border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col cursor-pointer"
       onClick={() => navigate(`/products/${product.id}`)}
     >
-      <div className="relative h-[280px] overflow-hidden bg-[#f9f7ee] flex-shrink-0">
+      <div className="relative aspect-square sm:aspect-auto sm:h-[280px] overflow-hidden bg-[#f9f7ee] flex-shrink-0">
         <img
           src={product.images?.[0] || 'https://via.placeholder.com/300?text=Jewellery'}
           alt={product.name}
@@ -601,7 +601,7 @@ function RelatedProductCard({ product }: { product: Product }) {
           }}
         />
         {product.featured && (
-          <div className="absolute top-4 left-4 z-10">
+          <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-10">
             <span className="px-3.5 py-1.5 bg-[#04091e] text-white text-[10px] font-bold uppercase rounded-full tracking-wider shadow-md">
               Featured
             </span>
@@ -609,18 +609,18 @@ function RelatedProductCard({ product }: { product: Product }) {
         )}
       </div>
 
-      <div className="p-6 flex flex-col flex-1 gap-2">
-        <p className="text-gray-400 text-[11px] font-bold uppercase tracking-widest">
+      <div className="p-3 sm:p-6 flex flex-col flex-1 gap-2">
+        <p className="line-clamp-2 break-words text-gray-400 text-[11px] font-bold uppercase tracking-widest">
           {product.storeName || 'Jewellery Partner'}
         </p>
-        <h3 className="text-lg font-extrabold text-[#04091e] leading-snug line-clamp-1">
+        <h3 className="text-sm sm:text-lg font-extrabold text-[#04091e] leading-snug line-clamp-2 sm:line-clamp-1">
           {product.name}
         </h3>
-        <div className="flex items-center gap-2 mt-2">
-          <span className="px-3 py-1 bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider rounded-full">
+        <div className="flex flex-wrap items-center gap-2 mt-2">
+          <span className="max-w-full break-words px-2 sm:px-3 py-1 bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider rounded-full">
             {product.category}
           </span>
-          <span className="px-3 py-1 bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider rounded-full">
+          <span className="max-w-full break-words px-2 sm:px-3 py-1 bg-gray-100 text-gray-700 text-[10px] font-bold uppercase tracking-wider rounded-full">
             {product.metalType}
           </span>
         </div>

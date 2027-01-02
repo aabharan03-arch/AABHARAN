@@ -5,10 +5,10 @@ import type { CustomerCatalog } from '../../lib/useCustomerCatalog';
 
 interface Props {
   catalog: CustomerCatalog;
-  onSelect?: () => void;
+  onSearchFocus?: () => void;
 }
 
-export function ProductSearch({ catalog, onSelect }: Props) {
+export function ProductSearch({ catalog, onSearchFocus }: Props) {
   const { products, isLoadingProducts, failed, requestCatalog } = catalog;
   const navigate = useNavigate();
   const listId = useId();
@@ -40,7 +40,6 @@ export function ProductSearch({ catalog, onSelect }: Props) {
     setOpen(false);
     setQuery('');
     setSelected(0);
-    onSelect?.();
     navigate('/products/' + encodeURIComponent(id));
   }
 
@@ -56,9 +55,9 @@ export function ProductSearch({ catalog, onSelect }: Props) {
         aria-controls={visible ? listId : undefined}
         aria-activedescendant={visible && matches[selected] ? listId + selected : undefined}
         autoComplete="off"
-        placeholder="Search products or categories..."
+        placeholder="Search by name or category"
         value={query}
-        onFocus={() => { requestCatalog(); setOpen(true); }}
+        onFocus={() => { onSearchFocus?.(); requestCatalog(); setOpen(true); }}
         onBlur={() => setOpen(false)}
         onChange={event => {
           setQuery(event.target.value);
@@ -78,11 +77,11 @@ export function ProductSearch({ catalog, onSelect }: Props) {
             document.getElementById(listId + next)?.scrollIntoView({ block: 'nearest' });
           }
         }}
-        className="w-full pl-12 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-full text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 focus:bg-white/10"
+        className="block w-full h-11 pl-10 md:pl-12 pr-3 bg-white/5 border border-white/10 rounded-full text-base md:text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/30 focus:bg-white/10"
       />
       {visible && (
         <div id={listId} role="listbox" aria-label="Matching products"
-          className="absolute top-full mt-2 left-0 right-0 max-h-[45vh] overflow-y-auto overscroll-contain bg-[#0c122b] rounded-2xl shadow-2xl border border-white/10 z-50">
+          className="absolute top-full mt-2 left-0 right-0 max-h-[min(45dvh,24rem)] overflow-y-auto overscroll-contain bg-[#0c122b] rounded-2xl shadow-2xl border border-white/10 z-50">
           {!matches.length && (
             <p role="status" className="px-5 py-4 text-sm text-white/70">
               {isLoadingProducts ? 'Loading products...' : failed ? 'Could not load products.' : 'No matching products.'}
