@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Menu, X, User, LogOut } from 'lucide-react';
+import { Menu, Search, X, User, LogOut } from 'lucide-react';
 import type { CustomerCatalog } from '../../lib/useCustomerCatalog';
 import { ProductSearch } from './ProductSearch';
 
@@ -16,6 +16,24 @@ interface AuthUser {
 
 export function CustomerNav({ catalog }: { catalog: CustomerCatalog }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchButton = useRef<HTMLButtonElement>(null);
+
+  function closeSearch() {
+    setSearchOpen(false);
+    requestAnimationFrame(() => searchButton.current?.focus({ preventScroll: true }));
+  }
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)');
+    function resetMobileNav() {
+      setMenuOpen(false);
+      setSearchOpen(false);
+    }
+    desktop.addEventListener('change', resetMobileNav);
+    return () => desktop.removeEventListener('change', resetMobileNav);
+  }, []);
+
   // --- Auth & Modal State ---
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -91,19 +109,51 @@ export function CustomerNav({ catalog }: { catalog: CustomerCatalog }) {
     <>
       <header className="sticky top-0 z-50 bg-[#04091E] border-b border-white/10 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center pb-3 md:flex-nowrap md:gap-8 md:h-20 md:pb-0">
+          <div className="flex h-16 items-center justify-between md:hidden text-white">
+            {searchOpen ? (
+              <div className="flex w-full items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <ProductSearch catalog={catalog} autoFocus onDismiss={closeSearch} />
+                </div>
+                <button type="button" aria-label="Close search" onClick={closeSearch}
+                  className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/10">
+                  <X size={22} />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex w-22">
+                  <button type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                    aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
+                    className="grid size-11 place-items-center">
+                    {menuOpen ? <X size={22} /> : <Menu size={22} />}
+                  </button>
+                  <button type="button" ref={searchButton} aria-label="Open search"
+                    className="grid size-11 place-items-center"
+                    onClick={() => { setMenuOpen(false); setSearchOpen(true); }}>
+                    <Search size={20} />
+                  </button>
+                </div>
+                <Link to="/" aria-label="Aabharan home" onClick={() => setMenuOpen(false)}>
+                  <img src={logo} alt="" className="h-14 w-20 object-contain" />
+                </Link>
+                <div className="flex w-22 justify-end">
+                  <Link to={isLoggedIn ? '/profile' : '/auth'} state={{ user }}
+                    aria-label={isLoggedIn ? 'My profile' : 'Log in'}
+                    onClick={() => setMenuOpen(false)} className="grid size-11 place-items-center">
+                    <span className="grid size-8 place-items-center rounded-full border border-white/20 bg-white/10">
+                      {isLoggedIn && displayName ? displayName[0].toUpperCase() : <User size={17} />}
+                    </span>
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
 
-            {/* Logo */}
-              <img
-                src={logo}
-              
-                alt="Aabharan Logo"
-                className="h-16 w-22 object-contain md:h-17 md:object-cover"
-              />
-
-            {/* Search below the logo on phones and inline on larger screens */}
-            <div className="order-last w-full min-w-0 md:order-none md:flex-1 md:max-w-2xl md:ml-4">
-              <ProductSearch catalog={catalog} onSearchFocus={() => setMenuOpen(false)} />
+          <div className="hidden md:flex items-center gap-8 h-20">
+            <img src={logo} alt="Aabharan Logo" className="h-17 w-22 object-cover" />
+            <div className="min-w-0 flex-1 max-w-2xl ml-4">
+              <ProductSearch catalog={catalog} />
             </div>
 
             {/* Desktop nav links */}
@@ -177,19 +227,12 @@ export function CustomerNav({ catalog }: { catalog: CustomerCatalog }) {
               )}
             </div>
 
-            {/* Mobile menu toggle */}
-            <button
-              className="md:hidden ml-auto p-2 rounded-full text-white hover:bg-white/10 transition-colors"
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
           </div>
         </div>
 
         {/* Mobile menu */}
         {menuOpen && (
-          <div className="md:hidden absolute top-full inset-x-0 max-h-[calc(100dvh-7.5rem)] overflow-y-auto border-t border-white/10 bg-[#04091E] w-full shadow-2xl z-50">
+          <div className="md:hidden absolute top-full inset-x-0 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#04091E] w-full shadow-2xl z-50">
             <div className="p-6 flex flex-col gap-6">
               <nav className="flex flex-col gap-2">
                 {[

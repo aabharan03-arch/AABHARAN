@@ -5,10 +5,11 @@ import type { CustomerCatalog } from '../../lib/useCustomerCatalog';
 
 interface Props {
   catalog: CustomerCatalog;
-  onSearchFocus?: () => void;
+  autoFocus?: boolean;
+  onDismiss?: () => void;
 }
 
-export function ProductSearch({ catalog, onSearchFocus }: Props) {
+export function ProductSearch({ catalog, autoFocus, onDismiss }: Props) {
   const { products, isLoadingProducts, failed, requestCatalog } = catalog;
   const navigate = useNavigate();
   const listId = useId();
@@ -40,6 +41,7 @@ export function ProductSearch({ catalog, onSearchFocus }: Props) {
     setOpen(false);
     setQuery('');
     setSelected(0);
+    onDismiss?.();
     navigate('/products/' + encodeURIComponent(id));
   }
 
@@ -48,6 +50,7 @@ export function ProductSearch({ catalog, onSearchFocus }: Props) {
       <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50" />
       <input
         type="search"
+        autoFocus={autoFocus}
         role="combobox"
         aria-label="Search products by name or category"
         aria-expanded={visible}
@@ -57,7 +60,7 @@ export function ProductSearch({ catalog, onSearchFocus }: Props) {
         autoComplete="off"
         placeholder="Search by name or category"
         value={query}
-        onFocus={() => { onSearchFocus?.(); requestCatalog(); setOpen(true); }}
+        onFocus={() => { requestCatalog(); setOpen(true); }}
         onBlur={() => setOpen(false)}
         onChange={event => {
           setQuery(event.target.value);
@@ -65,7 +68,12 @@ export function ProductSearch({ catalog, onSearchFocus }: Props) {
           setOpen(true);
         }}
         onKeyDown={event => {
-          if (event.key === 'Escape') setOpen(false);
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            setOpen(false);
+            onDismiss?.();
+            return;
+          }
           if (!matches.length) return;
           if (event.key === 'Enter' && visible && matches[selected]) choose(matches[selected].id);
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -81,7 +89,7 @@ export function ProductSearch({ catalog, onSearchFocus }: Props) {
       />
       {visible && (
         <div id={listId} role="listbox" aria-label="Matching products"
-          className="absolute top-full mt-2 left-0 right-0 max-h-[min(45dvh,24rem)] overflow-y-auto overscroll-contain bg-[#0c122b] rounded-2xl shadow-2xl border border-white/10 z-50">
+          className="absolute top-full mt-2 left-0 -right-12 md:right-0 max-h-[min(45dvh,24rem)] overflow-y-auto overscroll-contain bg-[#0c122b] rounded-2xl shadow-2xl border border-white/10 z-50">
           {!matches.length && (
             <p role="status" className="px-5 py-4 text-sm text-white/70">
               {isLoadingProducts ? 'Loading products...' : failed ? 'Could not load products.' : 'No matching products.'}
